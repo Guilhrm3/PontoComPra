@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Carrinho - PontoComPra</title>
+    <link rel="stylesheet" href="carrinho.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://kit.fontawesome.com/f1678f6986.js" crossorigin="anonymous"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+</head>
+
+<body>
+    <div id="nav">
+        <div id="sup">
+            <img src="img/logo1.png" alt="Logo">
+
+            <div id="overlay"></div>
+
+            <!-- MENU LATERAL -->
+            <aside id="sideMenu">
+                <div class="perfil">
+                    <div class="foto">
+                        <svg viewBox="0 0 24 24">
+                            <path fill="#777"
+                                d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v1.2h19.2v-1.2c0-3.2-6.4-4.8-9.6-4.8z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 id="nomeus"></h3>
+                        <span id='perf' class="cargo"></span>
+                    </div>
+                </div>
+
+                <div class="secao">
+                    <p class="titulo">Local de Entrega</p>
+                    <p class="desc" id="ender">Cep: 00000-000</p>
+                </div>
+
+                <div class="secao">
+                    <p class="titulo">Método de Pagamento</p>
+                    <p class="desc">Cartão Virtual</p>
+                </div>
+
+                <div class="secao">
+                    <p class="titulo">Pedidos em andamento</p>
+
+                    <div class="item">Aguardando Pagamento</div>
+                    <div class="item">A caminho</div>
+                    <div class="item">Finalizados</div>
+                    <div class="item">Reembolso</div>
+                </div>
+
+                <div class="secao">
+                    <div class="item">Configurações do Perfil</div>
+                    <div class="item">Sair</div>
+                </div>
+            </aside>
+
+            <div id="perfilEditor">
+                <h2>Editar Perfil</h2>
+
+                <label>Nome:</label>
+                <input id="editNome" type="text">
+
+                <label>Email:</label>
+                <input id="editEmail" type="email">
+
+                <label>CPF:</label>
+                <input id="editCPF" type="text">
+
+                <label>Senha:</label>
+                <input id="editSenha" type="password">
+
+                <label>Endereço:</label>
+                <input id="editEnd" type="text">
+
+                <button onclick="salvarPerfil()">Salvar Alterações</button>
+                <button onclick="fecharEditor()">Fechar</button>
+            </div>
+
+            <script>
+                // Aguarda o DOM carregar completamente
+                document.addEventListener('DOMContentLoaded', function () {
+                    const sideMenu = document.getElementById("sideMenu");
+                    const overlay = document.getElementById("overlay");
+                    const menuBtn = document.getElementById("menu");
+
+                    if (menuBtn && sideMenu && overlay) {
+                        menuBtn.addEventListener("click", (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            sideMenu.style.left = "0px";
+                            overlay.style.display = "block";
+                        });
+
+                        overlay.addEventListener("click", () => {
+                            sideMenu.style.left = "-300px";
+                            overlay.style.display = "none";
+                        });
+                    }
+                });
+            </script>
+
+            <script>
+                // Aguarda DOM carregar para configurar editor de perfil
+                document.addEventListener('DOMContentLoaded', function () {
+                    // Configura botão de editar perfil após um pequeno delay
+                    setTimeout(() => {
+                        const editarBtn = document.querySelectorAll(".item")[4];
+                        const sairBtn = document.querySelectorAll(".item")[5];
+
+                        if (editarBtn) {
+                            editarBtn.onclick = function () {
+                                const u = window.usuarioLogado;
+                                if (u) {
+                                    document.getElementById("editNome").value = u.nome;
+                                    document.getElementById("editEmail").value = u.email;
+                                    document.getElementById("editCPF").value = u.CPF;
+                                    document.getElementById("editSenha").value = u.senha;
+                                    document.getElementById("editEnd").value = u.endereco;
+
+                                    document.getElementById("perfilEditor").style.display = "block";
+                                    document.getElementById("overlay").style.display = "block";
+                                }
+                            };
+                        }
+
+                        if (sairBtn) {
+                            sairBtn.onclick = function () {
+                                if (confirm("Tem certeza que deseja sair?")) {
+                                    window.location.href = "index.html";
+                                }
+                            };
+                        }
+                    }, 500);
+                });
+
+                /* ---------- FECHAR ---------- */
+                function fecharEditor() {
+                    document.getElementById("perfilEditor").style.display = "none";
+                    document.getElementById("overlay").style.display = "none";
+                }
+
+                /* ---------- SALVAR PERFIL ---------- */
+                async function salvarPerfil() {
+                    const u = window.usuarioLogado;
+                    if (!u) return;
+
+                    // Pega valores dos campos
+                    const novoNome = document.getElementById("editNome").value.trim();
+                    const novoEmail = document.getElementById("editEmail").value.trim();
+                    const novoCPF = document.getElementById("editCPF").value.trim();
+                    const novaSenha = document.getElementById("editSenha").value.trim();
+                    const novoEnd = document.getElementById("editEnd").value.trim();
+
+                    // Validações básicas
+                    if (!novoNome || !novoEmail || !novoCPF || !novaSenha || !novoEnd) {
+                        alert("Por favor, preencha todos os campos!");
+                        return;
+                    }
+
+                    // Atualiza objeto do usuário
+                    u.nome = novoNome;
+                    u.email = novoEmail;
+                    u.CPF = novoCPF;
+                    u.senha = novaSenha;
+                    u.endereco = novoEnd;
+
+                    // Atualiza localStorage se for usuário cadastrado localmente
+                    const clientesLS = JSON.parse(localStorage.getItem("clientesCadastrados")) || [];
+                    const index = clientesLS.findIndex(c => c.email === u.email);
+
+                    if (index !== -1) {
+                        clientesLS[index] = {
+                            nome: u.nome,
+                            email: u.email,
+                            cpf: u.CPF,
+                            senha: u.senha,
+                            endereco: u.endereco
+                        };
+                        localStorage.setItem("clientesCadastrados", JSON.stringify(clientesLS));
+                    }
+
+                    // Atualiza interface
+                    document.getElementById("nomeus").textContent = u.nome;
+                    document.getElementById("ender").textContent = "Endereço: " + u.endereco;
+
+                    alert("Perfil atualizado com sucesso!");
+                    fecharEditor();
+
+                    // Atualiza URL se email mudou
+                    if (novoEmail !== new URLSearchParams(window.location.search).get("email")) {
+                        window.location.search = "?email=" + encodeURIComponent(novoEmail);
+                    }
+                }
+            </script>
+
+            <div id="search">
+                <input id="busca" class="barra" type="text" placeholder="Busque na PontoComPra">
+                <a id="btnBuscar"><i id="lupa" class="fa-solid fa-magnifying-glass"></i></a>
+
+                <!-- As sugestões aparecem aqui -->
+                <div id="suggestions"></div>
+            </div>
+            <script>
+                let produtosBusca = [];
+
+                // Remove acentos + deixa minúsculo
+                function normalizar(str) {
+                    return str.normalize("NFD")
+                        .replace(/[\u0300-\u036f]/g, "")
+                        .toLowerCase();
+                }
+
+                // carregar produtos
+                fetch("PontoComPra.json")
+                    .then(r => r.json())
+                    .then(data => produtosBusca = data[4]);
+
+                const input = document.getElementById("busca");
+                const sugestoes = document.getElementById("suggestions");
+                const btnBuscar = document.getElementById("btnBuscar");
+
+                input.addEventListener("input", () => {
+                    const texto = normalizar(input.value.trim());
+
+                    if (texto.length === 0) {
+                        sugestoes.style.display = "none";
+                        return;
+                    }
+
+                    const filtrados = produtosBusca.filter(p =>
+                        normalizar(p.nome).includes(texto)
+                    ).slice(0, 8);
+
+                    if (filtrados.length === 0) {
+                        sugestoes.innerHTML = `<div class='suggestion-item'>
+            <span class="suggestion-name">Nenhum produto encontrado</span>
+        </div>`;
+                        sugestoes.style.display = "block";
+                        return;
+                    }
+
+                    sugestoes.innerHTML = filtrados.map(p => {
+                        const preco = p.promocao ? (p.preco - p.promocao) : p.preco;
+                        return `
+            <div class="suggestion-item" data-nome="${p.nome}">
+                <img class="suggestion-img" src="${p.link}">
+                <div>
+                    <div class="suggestion-name">${p.nome}</div>
+                    <div class="suggestion-price">R$ ${preco.toFixed(2)}</div>
+                </div>
+            </div>
+        `;
+                    }).join("");
+
+                    sugestoes.style.display = "block";
+                });
+
+                // clique em sugestão
+                sugestoes.addEventListener("click", (e) => {
+                    const item = e.target.closest(".suggestion-item");
+                    if (!item) return;
+
+                    const termo = item.dataset.nome;
+                    const email = new URLSearchParams(window.location.search).get("email");
+                    window.location.href = `produtos.html?busca=${encodeURIComponent(termo)}&email=${encodeURIComponent(email)}`;
+                });
+
+                // enter → buscar
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") buscarAgora();
+                });
+
+                btnBuscar.addEventListener("click", buscarAgora);
+
+                function buscarAgora() {
+                    const termo = input.value.trim();
+                    if (termo.length > 0) {
+                        const email = new URLSearchParams(window.location.search).get("email");
+                        window.location.href = `produtos.html?busca=${encodeURIComponent(termo)}&email=${encodeURIComponent(email)}`;
+                    }
+                }
+            </script>
+        </div>
+        <div id="inf">
+            <ul>
+                <li><i id='menu' class="fa-solid fa-bars"></i><a href='#' id="linkMenu">Menu</a></li>
+                <li><a id="linkPromocoes" href="#">Promoções</a></li>
+                <li><a id="linkImperdiveis" href="#">Imperdíveis</a></li>
+                <li><a href="#">Cupons</a></li>
+                <li><a href="#">Atendimento ao Cliente</a></li>
+                <li style="float: right;">
+                    <a id="linkCarrinho">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <script>
+            // Configurar links de navegação com email do usuário
+            const email = new URLSearchParams(window.location.search).get("email");
+            const emailParam = email ? `email=${encodeURIComponent(email)}` : '';
+
+            // Link do carrinho
+            document.getElementById("linkCarrinho").href = `comprascarrinho.html?${emailParam}`;
+
+            // Link do menu (volta para home)
+            document.getElementById("linkMenu").href = `home.html?${emailParam}`;
+
+            // Link de Promoções - todos os produtos com desconto
+            document.getElementById("linkPromocoes").href = `produtos.html?filtro=promocoes&${emailParam}`;
+
+            // Link de Imperdíveis - produtos com 10% ou mais de desconto
+            document.getElementById("linkImperdiveis").href = `produtos.html?filtro=imperdiveis&${emailParam}`;
+        </script>
+    </div>
+
+    <h1 class="titulo">Meu Carrinho</h1>
+
+    <main class="container" id="carrinho-container">
+        <!-- Os produtos serão carregados aqui dinamicamente -->
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-col">
+                <h3>PontoComPra</h3>
+                <p>A melhor experiência de compras online.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Institucional</h4>
+                <a href="#">Sobre nós</a>
+                <a href="#">Políticas de privacidade</a>
+                <a href="#">Termos de uso</a>
+            </div>
+
+            <div class="footer-col">
+                <h4>Suporte</h4>
+                <a href="#">Central de ajuda</a>
+                <a href="#">Pedidos</a>
+                <a href="#">Trocas & devoluções</a>
+                <a href="#">Fale conosco</a>
+            </div>
+
+            <div class="footer-col">
+                <h4>Redes Sociais</h4>
+                <div class="social">
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-base">
+            © 2025 PontoComPra – Todos os Direitos Reservados.
+        </div>
+    </footer>
+
+    <script>
+        function carregarCarrinho() {
+            const carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+            const container = document.getElementById('carrinho-container');
+
+            if (carrinho.length === 0) {
+                container.innerHTML = `
+            <div class="carrinho-vazio">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <h2>Seu carrinho está vazio</h2>
+                <p>Adicione produtos para continuar comprando</p>
+                <a href="index.html" class="btn-ir-compras">Ir às Compras</a>
+            </div>
+        `;
+                return;
+            }
+
+            let produtosHTML = '';
+            let subtotal = 0;
+
+            carrinho.forEach(produto => {
+                const precoFinal = produto.promocao ? produto.preco - produto.promocao : produto.preco;
+                const precoTotal = precoFinal * produto.quantidade;
+                subtotal += precoTotal;
+
+                const descontoPercent = produto.promocao
+                    ? Math.round(100 - (100 * (produto.preco - produto.promocao) / produto.preco))
+                    : 0;
+
+                produtosHTML += `
+            <section class="produto-box">
+    <div class="produto-img">
+        <img src="${produto.link}" alt="${produto.nome}">
+    </div>
+
+    <div class="produto-info">
+        <a href="#" class="produto-nome">${produto.nome}</a>
+
+        <p class="preco">R$ ${precoFinal.toFixed(2)}</p>
+        ${produto.promocao ? `<p class="parcelas">12x de R$ ${(precoFinal / 12).toFixed(2)}</p>` : ''}
+        <p class="estoque">Em estoque</p>
+
+        <p class="preco-final">Total: R$ ${precoTotal.toFixed(2)}</p>
+        ${produto.promocao ? `
+            <p><span class="old-price">R$ ${(produto.preco * produto.quantidade).toFixed(2)}</span> 
+            <span class="discount">${descontoPercent}% OFF</span></p>` : ''}
+    </div>
+
+    <div class="produto-acoes">
+        <div class="quantidade-controles">
+            <button onclick="alterarQuantidade(${produto.cod_produ}, -1)">-</button>
+            <span>${produto.quantidade}</span>
+            <button onclick="alterarQuantidade(${produto.cod_produ}, 1)">+</button>
+        </div>
+
+        <button class="btn-remover" onclick="removerProduto(${produto.cod_produ})">
+            <i class="fa-solid fa-trash"></i> Remover
+        </button>
+    </div>
+</section>
+        `;
+            });
+
+            const frete = 25.00;
+            let freteFinal = frete;
+            let totalFinal = subtotal + frete;
+
+            if (cupomAplicado) {
+                if (cupomAplicado.tipo === "frete") {
+                    freteFinal = 0;
+                }
+                if (cupomAplicado.tipo === "desconto") {
+                    totalFinal = totalFinal * (1 - cupomAplicado.desconto);
+                }
+            }
+
+            container.innerHTML = `
+        <div class="produtos-lista">
+            ${produtosHTML}
+        </div>
+        
+        <aside class="resumo">
+            <h3>Resumo do Pedido</h3>
+            <p>Produtos (${carrinho.reduce((acc, p) => acc + p.quantidade, 0)}): <span>R$ ${subtotal.toFixed(2)}</span></p>
+            <p>Frete: <span>R$ ${freteFinal.toFixed(2)}</span></p>
+<p class="total">Total: <span>R$ ${totalFinal.toFixed(2)}</span></p>
+            <div class="cupom-area">
+    <label for="campo-cupom">Possui cupom?</label>
+    <div class="cupom-flex">
+        <input id="campo-cupom" type="text" placeholder="Digite seu cupom">
+        <button class="btn-cupom" onclick="aplicarCupom()">Aplicar</button>
+    </div>
+    <p id="cupom-msg"></p>
+</div>
+            <button class="btn-finalizar" onclick="finalizarCompra()">Finalizar Compra</button>
+            <button class="btn-limpar" onclick="limparCarrinho()">Limpar Carrinho</button>
+        </aside>
+    `;
+        }
+
+        function alterarQuantidade(codProduto, delta) {
+            let carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+            const produto = carrinho.find(p => p.cod_produ === codProduto);
+
+            if (produto) {
+                produto.quantidade += delta;
+                if (produto.quantidade <= 0) {
+                    carrinho = carrinho.filter(p => p.cod_produ !== codProduto);
+                }
+                localStorage.setItem('carrinho', JSON.stringify(carrinho));
+                carregarCarrinho();
+            }
+        }
+
+        function removerProduto(codProduto) {
+            if (confirm('Deseja remover este produto do carrinho?')) {
+                let carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+                carrinho = carrinho.filter(p => p.cod_produ !== codProduto);
+                localStorage.setItem('carrinho', JSON.stringify(carrinho));
+                carregarCarrinho();
+            }
+        }
+
+        function limparCarrinho() {
+            if (confirm('Deseja realmente limpar todo o carrinho?')) {
+                localStorage.removeItem('carrinho');
+                carregarCarrinho();
+            }
+        }
+
+        function finalizarCompra() {
+            alert('Funcionalidade de finalização de compra será implementada em breve!');
+        }
+        let cupomAplicado = null;
+
+        function aplicarCupom() {
+            const input = document.getElementById("campo-cupom");
+            const btnCupom = document.querySelector(".btn-cupom");
+            const msg = document.getElementById("cupom-msg");
+
+            const cupomDigitado = input.value.trim().toLowerCase();
+
+            fetch("PontoComPra.json")
+                .then(res => res.json())
+                .then(data => {
+                    const cupons = data[0];
+
+                    const cupom = cupons.find(c =>
+                        c.nomeCupom.toLowerCase() === cupomDigitado
+                    );
+
+                    if (!cupom) {
+                        msg.style.color = "red";
+                        msg.innerText = "Cupom inválido!";
+                        return;
+                    }
+
+                    // Aplicação bem sucedida
+                    cupomAplicado = cupom;
+
+                    // Altera o input
+                    input.value = cupom.nomeCupom;
+                    input.style.color = "green";
+                    input.style.fontWeight = "bold";
+                    input.readOnly = true;
+
+                    // Troca botão
+                    btnCupom.innerText = "Remover";
+                    btnCupom.style.background = "#d9534f";
+                    btnCupom.onclick = removerCupom;
+
+                    // Mensagem
+                    msg.style.color = "green";
+                    msg.innerText = `Cupom aplicado: ${cupom.descricao}`;
+
+                    carregarCarrinho();
+                });
+        }
+
+        function removerCupom() {
+            const input = document.getElementById("campo-cupom");
+            const btnCupom = document.querySelector(".btn-cupom");
+            const msg = document.getElementById("cupom-msg");
+
+            // Remove cupom da lógica
+            cupomAplicado = null;
+
+            // Reseta input
+            input.value = "";
+            input.style.color = "black";
+            input.style.fontWeight = "normal";
+            input.readOnly = false;
+
+            // Botão volta ao normal
+            btnCupom.innerText = "Aplicar";
+            btnCupom.style.background = "#0074d9";
+            btnCupom.onclick = aplicarCupom;
+
+            msg.innerText = "";
+
+            carregarCarrinho();
+        }
+        // Carrega o carrinho ao abrir a página
+        carregarCarrinho();
+    </script>
+
+</body>
+
+</html>
